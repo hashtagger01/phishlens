@@ -1,0 +1,22 @@
+{
+  "dataset_size": 158,
+  "train_size": 118,
+  "test_size": 40,
+  "selected_model": "logistic_regression",
+  "models": {
+    "logistic_regression": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0
+    },
+    "random_forest": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0
+    }
+  }
+}

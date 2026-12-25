@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phishlens"
+version = "0.1.0"
+description = "ML-assisted static phishing URL risk classifier with lexical/homograph/entropy features and FastAPI scanner."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Abhinav Kumar" }]
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn>=0.32.0",
+  "pydantic>=2.10.0",
+  "scikit-learn>=1.6.0",
+  "numpy>=2.0.0",
+  "joblib>=1.4.0",
+]
+
+[project.scripts]
+phishlens = "phishlens.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
