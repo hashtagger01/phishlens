@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishLens | ML Phishing URL Analyzer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="container">
+    <header class="top-header">
+      <p class="eyebrow">Static URL Risk Classification</p>
+      <h1>PhishLens</h1>
+      <p class="lead">
+        Inspect suspicious URLs without executing remote network requests. Combines character
+        n-gram TF-IDF with domain entropy, punycode, IP-literal, and brand-typosquatting distance.
+      </p>
+    </header>
+
+    <section class="panel" aria-labelledby="single-scan-heading">
+      <h2 id="single-scan-heading">Analyze URL</h2>
+      <form id="single-scan-form" class="scan-form">
+        <label for="url-input" class="visually-hidden">Target URL to analyze</label>
+        <input
+          id="url-input"
+          name="url"
+          type="text"
+          placeholder="https://paypa1-secure-verify.tk/login.php"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        >
+        <button type="submit">Scan URL</button>
+      </form>
+      <div id="single-result" class="result-box" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="batch-scan-heading">
+      <h2 id="batch-scan-heading">Batch Triage (up to 50 URLs)</h2>
+      <form id="batch-scan-form">
+        <label for="batch-input" class="field-label">One URL per line</label>
+        <textarea
+          id="batch-input"
+          rows="4"
+          spellcheck="false"
+          placeholder="https://docs.python.org/3/&#10;http://xn--pple-43d.com/icloud/verify&#10;http://192.168.100.24/paypal/login"
+        ></textarea>
+        <div class="actions-row">
+          <button type="submit">Run Batch Scan</button>
+          <button type="button" id="load-samples" class="secondary">Load Sample URLs</button>
+        </div>
+      </form>
+      <div id="batch-table-region" class="table-wrapper" tabindex="0" role="region" aria-labelledby="batch-table-caption" hidden>
+        <table>
+          <caption id="batch-table-caption" class="visually-hidden">Batch URL risk triage results</caption>
+          <thead>
+            <tr>
+              <th>URL</th>
+              <th>Verdict</th>
+              <th>Risk</th>
+              <th>ML Prob</th>
+              <th>Indicators</th>
+            </tr>
+          </thead>
+          <tbody id="batch-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="metrics-heading">
+      <h2 id="metrics-heading">Model Evaluation</h2>
+      <div id="metrics-grid" class="metrics-grid"></div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
