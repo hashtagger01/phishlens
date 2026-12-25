@@ -4,9 +4,47 @@ ML-assisted phishing and malicious URL triage engine combining character n-gram 
 
 ## Architecture
 
-- **Feature Extraction (`src/phishlens/features.py`):** Extracts 17 URL features using `urllib.parse.urlsplit`, Shannon hostname entropy, and edit distance against targeted domains (`paypal`, `microsoft`, `google`, `amazon`, `apple`, `github`, etc.).
-- **Model Training & Comparison (`src/phishlens/model.py`):** Evaluates `LogisticRegression` and `RandomForestClassifier` pipelines over `FeatureUnion([lexical + StandardScaler, char_wb TF-IDF])` on a curated 158-URL baseline dataset (`data/urls_dataset.csv`) using a stratified 75/25 split and exports the top model by ROC-AUC. *(Baseline benchmark metrics reflect the included 158-URL corpus and should be re-evaluated against live feeds like PhishTank/OpenPhish for production deployment.)*
-- **FastAPI Server & Web UI (`src/phishlens/api.py`, `frontend/`):** Exposes `/health`, `/api/metrics`, `/api/scan`, and `/api/scan-batch` with strict HTTP security headers (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) plus a dark-mode triage interface.
+```mermaid
+flowchart LR
+    Input["Candidate URL Input"] --> Norm["Normalize & Parse<br/>(urllib.parse.urlsplit · 0 Network Calls)"]
+    Norm --> Lex["17 Lexical, Entropy &<br/>Levenshtein Brand Features"]
+    Norm --> Tfidf["Character n-gram TF-IDF<br/>(ngram 3..5)"]
+    Lex --> Union["scikit-learn FeatureUnion<br/>+ LogisticRegression"]
+    Tfidf --> Union
+    Union --> Out["Risk Score (0..100) +<br/>Human-Readable Indicators"]
+    Out --> Api["Hardened FastAPI UI<br/>(CSP · X-Frame-Options: DENY)"]
+```
+
+## Model Evaluation (`models/metrics.json`)
+
+Evaluated on the included 158-URL baseline dataset (`118` training / `40` stratified test split):
+
+| Candidate Pipeline | Accuracy | Precision | Recall | F1 | ROC-AUC |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **LogisticRegression (Selected)** | **1.00** | **1.00** | **1.00** | **1.00** | **1.00** |
+| RandomForestClassifier | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+
+> Baseline metrics reflect the curated 158-URL development corpus; production deployments should be re-evaluated against live feeds such as PhishTank, OpenPhish, and Tranco benign lists.
+
+## Sample CLI Output
+
+```bash
+PYTHONPATH=src python -m phishlens scan "http://paypa1-secure-verify.tk/login.php"
+```
+
+```text
+[MALICIOUS] Risk: 97/100 (ML=97.48%) -> http://paypa1-secure-verify.tk/login.php
+  - Uses a high-abuse top-level domain.
+  - Elevated hostname Shannon entropy (3.88 bits).
+  - Multiple hyphens in hostname (2).
+  - Contains 3 credential/account action keywords.
+  - Does not enforce HTTPS transport.
+```
+
+## Threat Model & Security Controls
+
+- **Zero-Fetch SSRF Prevention:** All URL parsing, entropy math, and edit-distance checks operate purely statically via `urllib.parse.urlsplit`—suspicious URLs never trigger DNS lookups or HTTP connections from the scanner host.
+- **Input Bounds & XSS Protection:** FastAPI schemas reject malformed or oversized URLs (`> 2048` characters), enforce `Content-Security-Policy`, `X-Frame-Options: DENY`, and `X-Content-Type-Options: nosniff`, and render results via text-safe DOM nodes.
 
 ## Quick Start
 
@@ -28,6 +66,8 @@ PYTHONPATH=src python -m phishlens serve
 ```bash
 pytest -v
 ```
+
+- Verified `3/3` test suites covering feature extraction, CLI scoring, and FastAPI endpoint validation.
 
 ## Author
 
